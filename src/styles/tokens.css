@@ -1,53 +1,57 @@
-/* Design Tokens — Norrköping Platform */
+/* Design Tokens — Koppla Platform */
 :root {
-  /* Core backgrounds */
-  --color-bg-main: #F4F5F7;
-  --color-bg-secondary: #EAEDF1;
-  --color-bg-tertiary: #E2E6EC;
+  /* Core backgrounds — warm cream palette from Koppla logo */
+  --color-bg-main: #F5F0E8;
+  --color-bg-secondary: #EDE8DF;
+  --color-bg-tertiary: #E2DBD0;
 
   /* Text */
-  --color-text-primary: #20242B;
-  --color-text-secondary: #6D7480;
-  --color-text-muted: #9299A3;
+  --color-text-primary: #1A2E28;
+  --color-text-secondary: #5A6B65;
+  --color-text-muted: #8A9990;
   --color-text-white: #FFFFFF;
   --color-text-white-secondary: rgba(255,255,255,0.78);
 
   /* Surfaces */
-  --surface-standard: rgba(255,255,255,0.76);
-  --surface-elevated: rgba(255,255,255,0.86);
-  --surface-glass: rgba(255,255,255,0.46);
-  --surface-glass-dark: rgba(15,22,35,0.52);
-  --surface-opaque: #FFFFFF;
-  --surface-tinted: rgba(79,121,232,0.06);
+  --surface-standard: rgba(255,252,246,0.76);
+  --surface-elevated: rgba(255,252,246,0.92);
+  --surface-glass: rgba(255,252,246,0.52);
+  --surface-glass-dark: rgba(15,30,25,0.52);
+  --surface-opaque: #FFFCF6;
+  --surface-tinted: rgba(30,139,122,0.06);
 
   /* Borders */
-  --border-glass: rgba(255,255,255,0.72);
-  --border-neutral: rgba(35,42,54,0.09);
-  --border-divider: rgba(35,42,54,0.07);
-  --border-focus: rgba(79,121,232,0.5);
+  --border-glass: rgba(255,252,246,0.72);
+  --border-neutral: rgba(30,60,50,0.10);
+  --border-divider: rgba(30,60,50,0.07);
+  --border-focus: rgba(30,139,122,0.5);
 
   /* Dark overlays */
-  --overlay-dark: rgba(12,18,26,0.38);
-  --overlay-strong: rgba(12,18,26,0.64);
-  --overlay-deep: rgba(12,18,26,0.82);
+  --overlay-dark: rgba(10,25,20,0.38);
+  --overlay-strong: rgba(10,25,20,0.64);
+  --overlay-deep: rgba(10,25,20,0.82);
 
-  /* Accent colours */
-  --color-accent-blue: #4F79E8;
-  --color-accent-blue-deep: #315FC9;
-  --color-accent-teal: #3C9E96;
-  --color-accent-amber: #D9A45B;
-  --color-accent-coral: #E27E72;
-  --color-accent-violet: #8C7ADB;
-  --color-success: #26866B;
-  --color-warning: #B9802D;
-  --color-error: #C85454;
+  /* Accent colours — from Koppla logo */
+  --color-accent-blue: #1E8B7A;
+  --color-accent-blue-deep: #145F54;
+  --color-accent-teal: #1E8B7A;
+  --color-accent-amber: #C8A450;
+  --color-accent-coral: #E8562A;
+  --color-accent-violet: #7B5EA0;
+  --color-success: #2A7A5A;
+  --color-warning: #B88A28;
+  --color-error: #C84040;
 
-  /* Category colours */
+  /* Nav bar warm peach/sand */
+  --color-nav-bg: rgba(232,201,168,0.95);
+  --color-nav-active: #E8562A;
+
+  /* Category colours — kept vivid for map markers */
   --cat-music: #E27E72;
   --cat-culture: #8C7ADB;
-  --cat-career: #4F79E8;
-  --cat-sports: #26866B;
-  --cat-food: #D9A45B;
+  --cat-career: #1E8B7A;
+  --cat-sports: #2A7A5A;
+  --cat-food: #C8A450;
   --cat-workshop: #3C9E96;
 
   /* Corner radii */
@@ -59,11 +63,11 @@
   --radius-pill: 999px;
 
   /* Shadows */
-  --shadow-1: 0 2px 10px rgba(20,30,45,0.04);
-  --shadow-2: 0 8px 28px rgba(20,30,45,0.07);
-  --shadow-3: 0 16px 48px rgba(20,30,45,0.10);
-  --shadow-4: 0 24px 72px rgba(10,18,30,0.16);
-  --shadow-glass: 0 10px 36px rgba(20,30,45,0.09), inset 0 1px 0 rgba(255,255,255,0.6);
+  --shadow-1: 0 2px 10px rgba(10,25,20,0.05);
+  --shadow-2: 0 8px 28px rgba(10,25,20,0.08);
+  --shadow-3: 0 16px 48px rgba(10,25,20,0.11);
+  --shadow-4: 0 24px 72px rgba(10,25,20,0.17);
+  --shadow-glass: 0 10px 36px rgba(10,25,20,0.09), inset 0 1px 0 rgba(255,252,246,0.6);
   --shadow-glass-dark: 0 10px 36px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.12);
 
   /* Spacing */

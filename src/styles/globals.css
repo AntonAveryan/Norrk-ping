@@ -2,7 +2,13 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
 
 body {
   font-family: var(--font-stack);
@@ -10,6 +16,8 @@ body {
   color: var(--color-text-primary);
   line-height: 1.6;
   min-height: 100vh;
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -131,8 +139,16 @@ img { max-width: 100%; display: block; }
 @media (max-width: 768px) {
   .desktop-nav { display: none !important; }
   .mobile-menu-btn { display: flex !important; }
+  .mobile-page-name { display: block !important; }
   .hide-mobile { display: none !important; }
+  .student-top-nav { min-height: 48px; }
 }
+
+/* ── Mobile bottom tab bar — hidden (using top-right hamburger menu instead) ── */
+.student-bottom-nav {
+  display: none !important;
+}
+
 
 /* ── Dashboard mobile ── */
 @media (max-width: 768px) {
@@ -149,6 +165,20 @@ img { max-width: 100%; display: block; }
     width: 100% !important;
     min-width: unset !important;
     box-sizing: border-box;
+  }
+  /* Grid cells must not expand beyond 100% */
+  .dashboard-grid > section,
+  .dashboard-quick-links > a {
+    min-width: 0;
+    overflow: hidden;
+  }
+  /* Card-link rows stay within their section */
+  .dashboard-grid section > div > a,
+  .dashboard-grid section > div > div {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
   }
 }
 
@@ -189,6 +219,9 @@ img { max-width: 100%; display: block; }
   .jobs-search-bar > *:first-child {
     flex: 1 1 100%;
   }
+  .jobs-search-bar > *:not(:first-child) {
+    flex-shrink: 0;
+  }
   .jobs-filter-grid {
     grid-template-columns: 1fr !important;
   }
@@ -198,15 +231,24 @@ img { max-width: 100%; display: block; }
   .jobs-layout > div:first-child {
     max-height: unset !important;
     overflow: visible !important;
+    min-width: 0;
+  }
+  /* Each job card must not exceed viewport */
+  .jobs-layout > div:first-child > * {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
   }
   .jobs-detail-panel {
     position: fixed !important;
     inset: 0 !important;
-    top: 60px !important;
+    top: 48px !important;
     z-index: 200 !important;
     overflow-y: auto !important;
     border-radius: 0 !important;
-    height: calc(100dvh - 60px) !important;
+    height: calc(100dvh - 48px) !important;
+    padding-bottom: 24px !important;
   }
 }
 

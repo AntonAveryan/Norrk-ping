@@ -7,7 +7,7 @@ import { LINKEDIN_JOBS } from '../data/linkedinJobs';
 let L: typeof import('leaflet') | null = null;
 
 const categoryColors: Record<string, string> = {
-  music: '#E27E72', culture: '#8C7ADB', career: '#4F79E8',
+  music: '#E27E72', culture: '#8C7ADB', career: '#1E8B7A',
   sports: '#26866B', food: '#D9A45B', workshop: '#3C9E96',
   social: '#6D7480', outdoor: '#26866B',
 };
@@ -340,7 +340,7 @@ export function LandingPage() {
                   {job.description || `${job.title} at ${job.companyName || 'a company'} in Norrköping.`}
                 </p>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' as const }}>
-                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', background: 'rgba(79,121,232,0.1)', color: 'var(--color-accent-blue)', borderRadius: 'var(--radius-pill)', fontWeight: 600 }}>{job.employmentType}</span>
+                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', background: 'rgba(30,139,122,0.1)', color: 'var(--color-accent-blue)', borderRadius: 'var(--radius-pill)', fontWeight: 600 }}>{job.employmentType}</span>
                   <span style={{ fontSize: '0.72rem', padding: '2px 8px', background: 'rgba(60,158,150,0.1)', color: 'var(--color-accent-teal)', borderRadius: 'var(--radius-pill)', fontWeight: 600 }}>{job.workArrangement}</span>
                 </div>
               </div>
@@ -572,7 +572,7 @@ export function LandingPage() {
             <div>
               <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', marginBottom: 16 }}>Language</div>
               <div style={{ display: 'flex', gap: 8, flexDirection: 'column' }}>
-                <button style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, background: 'rgba(79,121,232,0.18)', border: '1px solid rgba(79,121,232,0.35)', color: 'var(--color-accent-blue)', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-stack)' }}>🇬🇧 English</button>
+                <button style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, background: 'rgba(30,139,122,0.18)', border: '1px solid rgba(30,139,122,0.35)', color: 'var(--color-accent-blue)', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-stack)' }}>🇬🇧 English</button>
                 <button style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, background: 'transparent', border: '1px solid rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.45)', fontSize: '0.82rem', fontWeight: 500, cursor: 'pointer', fontFamily: 'var(--font-stack)' }}>🇸🇪 Svenska</button>
               </div>
             </div>

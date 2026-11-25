@@ -35,7 +35,7 @@ const arrangements: { value: WorkArrangement; label: string }[] = [
 
 function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', background: 'rgba(79,121,232,0.1)', border: '1px solid rgba(79,121,232,0.2)', borderRadius: 999, fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-accent-blue)' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', background: 'rgba(30,139,122,0.1)', border: '1px solid rgba(30,139,122,0.2)', borderRadius: 999, fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-accent-blue)' }}>
       {label}
       <button onClick={onRemove} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', color: 'var(--color-accent-blue)' }}><X size={12} /></button>
     </span>
@@ -73,7 +73,7 @@ function JobDetailPanel({ job, onClose, onSave, isSaved }: { job: Job; onClose: 
       position: 'relative',
     }}>
       {/* Header */}
-      <div style={{ padding: '24px 24px 20px', borderBottom: '1px solid var(--border-divider)' }}>
+      <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid var(--border-divider)', flexShrink: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6, borderRadius: 8, color: 'var(--color-text-muted)' }}><X size={18} /></button>
         </div>
@@ -91,7 +91,7 @@ function JobDetailPanel({ job, onClose, onSave, isSaved }: { job: Job; onClose: 
           <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.8rem', color: 'var(--color-text-muted)' }}><Clock size={13} /> Posted {relativeDate(job.datePublished)}</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 16 }}>
-          <span style={{ fontSize: '0.75rem', padding: '3px 10px', background: 'rgba(79,121,232,0.1)', color: 'var(--color-accent-blue)', borderRadius: 999, fontWeight: 600 }}>
+          <span style={{ fontSize: '0.75rem', padding: '3px 10px', background: 'rgba(30,139,122,0.1)', color: 'var(--color-accent-blue)', borderRadius: 999, fontWeight: 600 }}>
             {job.employmentType}
           </span>
           <span style={{ fontSize: '0.75rem', padding: '3px 10px', background: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', borderRadius: 999 }}>
@@ -126,8 +126,8 @@ function JobDetailPanel({ job, onClose, onSave, isSaved }: { job: Job; onClose: 
           )}
           <button onClick={onSave} style={{
             padding: '11px 14px', borderRadius: 'var(--radius-md)',
-            background: isSaved ? 'rgba(79,121,232,0.1)' : 'var(--color-bg-secondary)',
-            border: `1px solid ${isSaved ? 'rgba(79,121,232,0.25)' : 'var(--border-neutral)'}`,
+            background: isSaved ? 'rgba(30,139,122,0.1)' : 'var(--color-bg-secondary)',
+            border: `1px solid ${isSaved ? 'rgba(30,139,122,0.25)' : 'var(--border-neutral)'}`,
             color: isSaved ? 'var(--color-accent-blue)' : 'var(--color-text-secondary)',
             cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: '0.88rem',
             fontFamily: 'var(--font-stack)',
@@ -251,8 +251,8 @@ export function StudentJobsPage() {
           <button onClick={() => setShowFilters(!showFilters)} style={{
             display: 'flex', alignItems: 'center', gap: 8,
             padding: '10px 16px', borderRadius: 'var(--radius-md)',
-            border: `1px solid ${activeFilterCount > 0 ? 'rgba(79,121,232,0.4)' : 'var(--border-neutral)'}`,
-            background: activeFilterCount > 0 ? 'rgba(79,121,232,0.08)' : 'var(--surface-elevated)',
+            border: `1px solid ${activeFilterCount > 0 ? 'rgba(30,139,122,0.4)' : 'var(--border-neutral)'}`,
+            background: activeFilterCount > 0 ? 'rgba(30,139,122,0.08)' : 'var(--surface-elevated)',
             color: activeFilterCount > 0 ? 'var(--color-accent-blue)' : 'var(--color-text-secondary)',
             cursor: 'pointer', fontWeight: 600, fontSize: '0.88rem',
             fontFamily: 'var(--font-stack)',

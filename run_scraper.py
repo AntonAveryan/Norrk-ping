@@ -2,7 +2,8 @@
 Runner: scrape LinkedIn jobs for Norrköping and write src/data/linkedinJobs.ts
 
 Usage:
-  python run_scraper.py
+  python run_scraper.py                      # scrape up to 100 jobs (4 pages × 25)
+  python run_scraper.py --pages 8            # scrape up to 200 jobs
   python run_scraper.py --keyword "developer" --pages 3
 """
 
@@ -20,7 +21,7 @@ OUT_PATH = Path(__file__).parent / 'src' / 'data' / 'linkedinJobs.ts'
 
 args = sys.argv[1:]
 keyword = args[args.index('--keyword') + 1] if '--keyword' in args else ''
-max_pages = int(args[args.index('--pages') + 1]) if '--pages' in args else 2
+max_pages = int(args[args.index('--pages') + 1]) if '--pages' in args else 4
 
 # ─── Inference helpers ────────────────────────────────────────────────────────
 

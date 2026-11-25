@@ -8,7 +8,7 @@ import { formatDateShort, formatTime } from '../lib/dates';
 import type { StudentProfile } from '../types';
 
 const categoryColors: Record<string, string> = {
-  music: '#E27E72', culture: '#8C7ADB', career: '#4F79E8',
+  music: '#E27E72', culture: '#8C7ADB', career: '#1E8B7A',
   sports: '#26866B', food: '#D9A45B', workshop: '#3C9E96',
   social: '#6D7480', outdoor: '#26866B',
 };
@@ -196,7 +196,7 @@ export function StudentDashboard() {
                       <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--color-text-primary)', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{job.title}</div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)' }}>{job.companyName}</div>
                     </div>
-                    <span style={{ fontSize: '0.7rem', padding: '2px 8px', background: 'rgba(79,121,232,0.1)', color: 'var(--color-accent-blue)', borderRadius: 999, fontWeight: 600, flexShrink: 0 }}>
+                    <span style={{ fontSize: '0.7rem', padding: '2px 8px', background: 'rgba(30,139,122,0.1)', color: 'var(--color-accent-blue)', borderRadius: 999, fontWeight: 600, flexShrink: 0 }}>
                       {catLabels[job.category]}
                     </span>
                   </Link>
@@ -215,7 +215,7 @@ export function StudentDashboard() {
               overflow: 'hidden',
               position: 'relative',
               height: 200,
-              background: 'linear-gradient(135deg, #315FC9 0%, #3C9E96 100%)',
+              background: 'linear-gradient(135deg, #1E8B7A 0%, #3C9E96 100%)',
             }}>
               <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=60)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.35 }} />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(8,14,22,0.1), rgba(8,14,22,0.7))' }} />

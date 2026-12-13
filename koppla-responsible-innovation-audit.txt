@@ -1,0 +1,331 @@
+KOPPLA — TECHNICAL AUDIT FOR RESPONSIBLE INNOVATION REPORT
+===========================================================
+
+
+A. TECHNICAL IMPLEMENTATION SUMMARY
+=====================================
+
+Koppla is a client-side-only React 19 single-page application built with Vite and TypeScript. There is no backend server, no database, and no network requests made by the running app. Everything — authentication, user state, saved events, preferences — runs entirely in the user's browser.
+
+Authentication is fully simulated. Five hardcoded demo accounts are defined in src/data/demoUsers.ts. When a user "logs in", the app checks the submitted email/password against this static list in memory. Passwords are hashed with a custom djb2-style function (not a cryptographic hash) with a fixed salt 'koppla_salt_2026'. No token is issued. The "logged-in" state is persisted to localStorage under the key nkpg_v1_current_user. A guest mode bypasses all credential checks. Route guards exist but are implemented in the same frontend JS bundle — they can be bypassed by any user with browser developer tools.
+
+Data is sourced from three static TypeScript files bundled at build time: manually curated events (events.ts), scraped Norrköping events (scrapedEvents.ts), and scraped LinkedIn jobs (linkedinJobs.ts). No live API calls are made. The LinkedIn scraper (linkedin_scraper.py) runs locally by a developer and writes output to linkedinJobs.ts; it now requires credentials from environment variables rather than embedding them in source code.
+
+User preferences (saved events, profile data) are stored exclusively in localStorage. Nothing is sent to any server.
+
+Additional implementation details:
+- The nkpg_v1_accounts localStorage key stores all registered accounts (every user's username + password hash) in a single array readable by any JavaScript on the page.
+- Passwords are hashed with a 32-bit djb2 hash — not cryptographic. Salt is a fixed string hardcoded in source.
+- Email addresses are not collected from real users. The app generates a synthetic username@koppla.se address internally.
+- OpenStreetMap tile servers receive the user's IP address and approximate map viewport when the map is used.
+- The event scrapers (scraper/spiders/) explicitly set ROBOTSTXT_OBEY=False, ignoring robots.txt directives on visit.norrkoping.se and orbi.io.
+- The sidebar toggle button is the only interactive element in the app with an aria-label attribute.
+
+
+B. RESPONSIBLE INNOVATION AUDIT TABLE
+=======================================
+
+AREA: Authentication
+Current implementation: Five hardcoded demo accounts in a static TS file; login checks against in-memory array
+Identified risk: Credentials are part of the JS bundle — anyone can open DevTools or the source and read all usernames and passwords
+Severity: HIGH
+Recommended improvement: Replace with real auth (e.g. Firebase Auth, Supabase) before any public release; never hardcode credentials
+Evidence: src/data/demoUsers.ts lines 1–30
+
+AREA: Authentication
+Current implementation: Route protection implemented client-side in router.tsx; redirects to / if no nkpg_v1_current_user in localStorage
+Identified risk: Trivially bypassed: write a valid DemoUser JSON object with the desired role to localStorage key nkpg_v1_current_user
+Severity: HIGH
+Recommended improvement: Server-side session validation; signed tokens (JWT or session cookie) validated on each request
+Evidence: src/app/router.tsx lines 19–31
+
+AREA: Authentication
+Current implementation: Guest mode available via "Continue as Guest" — no credentials needed
+Identified risk: No access control meaningful for guest; guest sees all content
+Severity: LOW
+Recommended improvement: Intentional for demo; document clearly; restrict before production
+Evidence: src/pages/AuthPage.tsx, src/features/auth/AuthContext.tsx
+
+AREA: Credential Exposure
+Current implementation: Scraper reads LINKEDIN_CSRF_TOKEN and LINKEDIN_COOKIE from the environment; no credential is embedded in the current source snapshot
+Identified risk: A previously committed cookie may remain exposed in public Git history until its owner revokes the associated session
+Severity: HIGH
+Recommended improvement: Revoke the previously exposed LinkedIn session and keep credentials out of source control
+Evidence: linkedin_scraper.py credential configuration
+
+AREA: Password Security
+Current implementation: Passwords hashed with custom djb2 32-bit hash, fixed salt 'koppla_salt_2026', stored in localStorage
+Identified risk: Not a cryptographic hash; reversible by brute force; all hashes readable by any JS on the page
+Severity: HIGH
+Recommended improvement: Use bcrypt or Argon2 server-side; never store password hashes client-side
+Evidence: src/features/auth/AuthContext.tsx lines 32–42
+
+AREA: Data Storage
+Current implementation: localStorage keys: nkpg_v1_current_user, nkpg_v1_accounts, nkpg_v1_saved_jobs, nkpg_v1_saved_events, nkpg_v1_student_events, nkpg_v1_company_jobs
+Identified risk: Data persists indefinitely with no expiry; any JS on the same origin can read it
+Severity: MEDIUM
+Recommended improvement: Add session expiry; consider sessionStorage for session-only data; document retention period
+Evidence: src/lib/storage.ts
+
+AREA: Data Storage
+Current implementation: Profile data (name, university, program, year, bio, skills, interests) stored in localStorage
+Identified risk: Personal data stored with no encryption, no expiry, no deletion UI
+Severity: MEDIUM
+Recommended improvement: Add "Delete my data" button; document what is stored; encrypt if any sensitive fields added
+Evidence: src/lib/storage.ts, src/pages/StudentProfilePage.tsx
+
+AREA: User Isolation
+Current implementation: All registered accounts stored in single nkpg_v1_accounts localStorage key readable by any user of the same browser
+Identified risk: Any user can read all other users' usernames and password hashes on a shared device
+Severity: MEDIUM
+Recommended improvement: Irrelevant for demo; critical to fix before real user accounts exist — use server-side storage
+Evidence: src/lib/storage.ts, src/features/auth/AuthContext.tsx lines 59–61
+
+AREA: Cookies
+Current implementation: No document.cookie usage found anywhere in the app source
+Identified risk: No first-party cookies set
+Severity: LOW (POSITIVE)
+Recommended improvement: No action needed for cookies; document this explicitly in privacy notice
+Evidence: No cookie code found in any .tsx/.ts file
+
+AREA: Third-party scripts
+Current implementation: Leaflet CSS loaded via <link> from unpkg.com CDN directly in page JSX
+Identified risk: CDN availability; no Subresource Integrity (SRI) hash — a compromised CDN could inject malicious CSS; unpkg.com receives user IP
+Severity: MEDIUM
+Recommended improvement: Host Leaflet locally (already in node_modules); or add SRI hash
+Evidence: src/pages/StudentEventsPage.tsx line 204
+
+AREA: Third-party network requests
+Current implementation: OpenStreetMap tile servers queried when map is used
+Identified risk: OSM tile servers receive user IP address and approximate map viewport; not disclosed to users
+Severity: MEDIUM
+Recommended improvement: Inform users in privacy notice; consider self-hosting tiles or using a privacy-respecting tile proxy
+Evidence: src/pages/StudentEventsPage.tsx line 169
+
+AREA: External scripts in HTML
+Current implementation: index.html contains no analytics, tracking, or third-party scripts
+Identified risk: No tracking present
+Severity: LOW (POSITIVE)
+Recommended improvement: Maintain this; document explicitly
+Evidence: index.html
+
+AREA: LinkedIn scraping
+Current implementation: Scraper uses a personal session cookie to query LinkedIn's internal Voyager API (/voyager/api/)
+Identified risk: LinkedIn's Terms of Service prohibit scraping; using internal APIs with a session cookie could result in account termination or legal action
+Severity: HIGH
+Recommended improvement: Replace with LinkedIn's official Jobs API or partner programme; obtain explicit permission; consult university legal counsel
+Evidence: linkedin_scraper.py, run_scraper.py
+
+AREA: Event scraping
+Current implementation: Scrapy spiders set ROBOTSTXT_OBEY=False, ignoring robots.txt on visit.norrkoping.se and orbi.io
+Identified risk: May violate website terms of service; ignores explicit scraping prohibitions
+Severity: MEDIUM
+Recommended improvement: Set ROBOTSTXT_OBEY=True; check terms of service for each source; seek permission or use official APIs/feeds
+Evidence: scraper/event_scraper.py line 353
+
+AREA: Data freshness
+Current implementation: All job and event data is static — bundled at build time; last scraped 2026-11-23
+Identified risk: Jobs may be expired; events may be past; no staleness indicator shown to users
+Severity: MEDIUM
+Recommended improvement: Show "last updated" date prominently; add expiry filtering; implement periodic rebuild pipeline
+Evidence: src/data/linkedinJobs.ts header comment
+
+AREA: Data attribution
+Current implementation: LinkedIn jobs preserve applicationUrl; scraped events preserve registrationUrl; source field set to 'imported'
+Identified risk: Source platform not shown in UI for jobs; users do not know data came from LinkedIn
+Severity: MEDIUM
+Recommended improvement: Display source attribution visibly; add disclaimer that listings may be outdated
+Evidence: src/data/linkedinJobs.ts, src/pages/StudentJobsPage.tsx
+
+AREA: XSS
+Current implementation: No dangerouslySetInnerHTML found anywhere; all content rendered via JSX
+Identified risk: Low XSS risk from app code itself
+Severity: LOW (POSITIVE)
+Recommended improvement: Maintain practice; add Content Security Policy header when deployed
+Evidence: No dangerouslySetInnerHTML in codebase
+
+AREA: External links
+Current implementation: Job and event links opened with window.open(..., 'noopener,noreferrer') or rel="noopener noreferrer"
+Identified risk: Correctly protected
+Severity: LOW (POSITIVE)
+Recommended improvement: Maintain practice
+Evidence: src/pages/StudentJobsPage.tsx line 52, src/pages/StudentEventsPage.tsx line 592
+
+AREA: HTTPS
+Current implementation: Vite dev server has no HTTPS config; deployment platform not specified
+Identified risk: Cannot confirm HTTPS in production — unverified
+Severity: UNVERIFIED
+Recommended improvement: Enforce HTTPS at hosting level (e.g. Netlify, Vercel enforce it by default)
+Evidence: vite.config.ts — no https config
+
+AREA: Accessibility — language
+Current implementation: <html lang="en"> set in index.html
+Identified risk: Correct
+Severity: LOW (POSITIVE)
+Recommended improvement: Confirmed compliant with WCAG 2.2 SC 3.1.1
+Evidence: index.html line 2
+
+AREA: Accessibility — focus
+Current implementation: :focus-visible rule defined in globals.css with outline: 2px solid var(--color-accent-blue)
+Identified risk: Focus ring present for keyboard users
+Severity: LOW (POSITIVE)
+Recommended improvement: Good baseline; verify focus order across all interactive components
+Evidence: src/styles/globals.css line 35
+
+AREA: Accessibility — ARIA
+Current implementation: Sidebar toggle is the only element with aria-label; hamburger menu, map, filter chips, and calendar have no ARIA roles or state
+Identified risk: Screen readers cannot interpret most interactive components
+Severity: HIGH
+Recommended improvement: Add aria-label to icon buttons; aria-expanded to hamburger/dropdowns; role="navigation" to nav; aria-current="page" to active links
+Evidence: src/components/navigation/StudentNav.tsx, src/pages/StudentEventsPage.tsx
+
+AREA: Accessibility — landmarks
+Current implementation: No <main> element used anywhere; page content in <div> containers; no skip-to-content link
+Identified risk: Screen reader users cannot skip to main content; fail on WCAG 2.4.1
+Severity: HIGH
+Recommended improvement: Wrap page content in <main>; add skip link at top of each page
+Evidence: All page components
+
+AREA: Accessibility — map
+Current implementation: Leaflet map is the primary events view on mobile with no accessible alternative initially visible
+Identified risk: Map content is inaccessible to screen readers and keyboard users
+Severity: HIGH
+Recommended improvement: Ensure List tab is keyboard-reachable as primary alternative; add aria-label to map container
+Evidence: src/pages/StudentEventsPage.tsx
+
+AREA: Accessibility — colour contrast
+Current implementation: Muted text colour --color-text-muted: #8A9990 on cream background --color-bg-main: #F5F0E8
+Identified risk: Contrast ratio approximately 3.1:1 — fails WCAG AA (4.5:1 required for normal text)
+Severity: MEDIUM
+Recommended improvement: Darken muted text to at least #6A7970 to meet 4.5:1; audit all text/background pairings
+Evidence: src/styles/tokens.css lines 11, 4
+
+AREA: Accessibility — calendar
+Current implementation: Category dots on calendar view are colour-coded only; no text or shape fallback
+Identified risk: Colour alone used to convey information — fails WCAG 1.4.1
+Severity: MEDIUM
+Recommended improvement: Add shape variation or text label alongside colour dots
+Evidence: src/pages/StudentEventsPage.tsx lines 684–688
+
+AREA: Accessibility — error messages
+Current implementation: Error messages displayed as text but not associated with inputs via aria-describedby
+Identified risk: Screen readers may not announce errors in context — fails WCAG 3.3.1
+Severity: MEDIUM
+Recommended improvement: Add aria-describedby linking inputs to their error messages
+Evidence: src/pages/AuthPage.tsx lines 217–221
+
+AREA: Internationalisation
+Current implementation: src/i18n/en.ts exists but is never imported anywhere; all UI text hardcoded in English
+Identified risk: UI is English-only; job/event content is largely in Swedish; no language toggle
+Severity: MEDIUM
+Recommended improvement: Complete i18n implementation with at least English and Swedish; use react-i18next
+Evidence: src/i18n/en.ts — no imports found in any component
+
+AREA: Privacy notice
+Current implementation: No privacy policy, cookie notice, terms of service, or GDPR consent mechanism anywhere in the app
+Identified risk: Required by GDPR Article 13 before collecting any personal data
+Severity: HIGH
+Recommended improvement: Add privacy notice before profile creation; implement consent for any data collection; appoint data controller
+Evidence: No notice found in any page component
+
+AREA: Data deletion
+Current implementation: No "delete account" or "clear my data" functionality
+Identified risk: GDPR Article 17 (right to erasure) cannot be exercised by users
+Severity: HIGH
+Recommended improvement: Add data deletion UI; document that localStorage data can be cleared via browser settings in the interim
+Evidence: src/pages/StudentProfilePage.tsx — no delete function
+
+
+C. GDPR, COOKIES AND ACCESSIBILITY ASSESSMENT
+===============================================
+
+COOKIES
+--------
+Confirmed: The application sets no cookies whatsoever. There is no document.cookie usage, no Set-Cookie logic, and no third-party analytics scripts in index.html. The Leaflet map library is loaded via a CDN <link> tag (CSS only — not a tracking script). The LinkedIn session cookie in linkedin_scraper.py exists only in the developer's local Python script and is never transmitted by the web app itself.
+
+ePrivacy Directive implication: No cookie consent banner is legally required because no cookies are used. This is a compliant outcome, though it should be documented explicitly.
+
+Third-party network requests (not cookies but browser-visible):
+- https://unpkg.com — Leaflet CSS/images loaded at runtime; unpkg.com receives user IP address
+- OpenStreetMap tile servers — map tiles loaded when map is used; OSM receives user IP and map viewport coordinates
+- External job/event links — users are redirected to employer and event sites with their own data practices
+
+GDPR
+-----
+Personal data collected and stored (confirmed from code):
+- nkpg_v1_current_user: logged-in user object (display name, synthetic email, role)
+- nkpg_v1_accounts: array of all accounts (usernames, password hashes)
+- nkpg_v1_saved_jobs: list of saved job IDs
+- nkpg_v1_saved_events: list of saved event IDs
+- nkpg_v1_student_events / nkpg_v1_company_jobs: user-created content
+
+Note: Email addresses are NOT collected from users. The app generates synthetic username@koppla.se addresses internally. Display names and usernames are self-chosen and may or may not be real personal data depending on what users enter.
+
+Does personal data leave the browser? — CONFIRMED: NO.
+There are no fetch(), XMLHttpRequest, or any network calls in the app source. All data stays in the user's browser (excluding third-party network requests listed above).
+
+GDPR requirements:
+
+Art. 13 — Privacy notice at point of collection: MISSING — no notice shown before profile data is entered
+Art. 7 — Consent mechanism: MISSING — no consent collected
+Art. 17 — Right to erasure: MISSING — no delete account / clear data function
+Art. 15 — Right of access: PARTIALLY MET — users can view their own profile; no structured export
+Art. 5(1)(e) — Storage limitation: NOT ADDRESSED — data persists indefinitely
+Data controller identification: MISSING — no organisation identified
+
+Current mitigation: Since data never leaves the browser, the exposure risk is lower than a traditional backend system. However, GDPR applies to any processing of personal data by an operator, including frontend-only storage, once the platform is made available to real users.
+
+ACCESSIBILITY (WCAG 2.2)
+--------------------------
+Verifiable from code:
+
+1.1.1 Non-text content (alt text) — Level A — PASS: logo has alt="Koppla"
+1.4.1 Use of colour — Level A — FAIL: calendar dots use colour only, no shape/text fallback
+1.4.3 Contrast minimum — Level AA — LIKELY FAIL: #8A9990 on #F5F0E8 ≈ 3.1:1 (requires 4.5:1)
+2.4.1 Bypass blocks — Level A — FAIL: no skip-to-content link; no <main> landmark
+2.4.7 Focus visible — Level AA — PASS: :focus-visible with 2px outline defined
+3.1.1 Language of page — Level A — PASS: <html lang="en">
+3.3.1 Error identification — Level A — LIKELY FAIL: error messages not linked to inputs via aria-describedby
+4.1.2 Name, role, value — Level A — LIKELY FAIL: hamburger button, map, filter chips, calendar cells have no ARIA roles or labels
+1.3.1 Info and relationships — Level A — CANNOT FULLY VERIFY: requires browser testing
+2.1.1 Keyboard navigation — Level A — CANNOT VERIFY FROM CODE ALONE: requires browser testing
+1.4.4 Resize text — Level AA — CANNOT VERIFY FROM CODE: requires browser testing
+
+Cannot be verified from code alone: colour contrast of all text/background combinations, actual keyboard tab order, focus trap behaviour in modals/dropdowns, screen reader announcement quality, touch target sizes on mobile.
+
+
+D. FINAL RECOMMENDATIONS (PRIORITY ORDER)
+==========================================
+
+1. ADD A PRIVACY NOTICE AND GDPR COMPLIANCE LAYER (before any real user data is collected)
+The platform collects personal profile data with no notice, no consent, and no deletion mechanism. This is the single most important legal gap. Add a one-screen privacy notice on first use, a "delete my data" button in the profile page, and identify a named data controller. Disclose third-party network connections (unpkg.com, OpenStreetMap) in the notice.
+
+2. REMOVE OR SECURE THE HARDCODED LINKEDIN SESSION COOKIE
+linkedin_scraper.py contains a full LinkedIn session cookie in plaintext including the li_at authentication token. If this repository is ever shared or made public, the associated LinkedIn account is immediately compromised. Move it to an environment variable (.env) and add .env to .gitignore now, regardless of whether the scraper is actively used.
+
+3. REPLACE SIMULATED AUTHENTICATION BEFORE ANY PUBLIC DEPLOYMENT
+The current login system is a demo — credentials are in the bundle, password hashing is non-cryptographic, route protection is client-side only, and all account hashes are readable by any user on a shared device. This is acceptable for a university prototype but must be replaced with a real auth provider before any public release. Document this limitation explicitly in any demo context.
+
+4. ADD ARIA ATTRIBUTES TO ALL INTERACTIVE COMPONENTS
+The hamburger menu, filter chips, calendar, map, and error messages have no ARIA labels, roles, or state attributes. This makes them completely opaque to screen readers. Add: aria-label to icon-only buttons, aria-expanded to hamburger/dropdowns, role="navigation" to nav, aria-current="page" to active links, aria-describedby linking error messages to inputs, and a <main> landmark with a skip link on every page.
+
+5. ADDRESS THE LINKEDIN SCRAPING TERMS OF SERVICE
+The scraper queries LinkedIn's internal Voyager API using a personal session cookie — a method explicitly prohibited by LinkedIn's User Agreement (Section 8.2). Before any public launch, obtain data through LinkedIn's official Talent Solutions API, seek a formal partnership, or replace LinkedIn data with an authorised job board source. This carries both legal and reputational risk for the university. Additionally, set ROBOTSTXT_OBEY=True in the event scrapers.
+
+
+E. ACADEMIC SUMMARY
+====================
+
+Koppla is a client-side React single-page application designed to connect Norrköping students with local employment and cultural events. This audit examined the actual codebase to distinguish implemented protections from areas requiring attention before responsible public deployment.
+
+Implemented protections: The platform sets no cookies and makes no network requests during normal use — all data remains in the user's browser. No third-party analytics or advertising scripts are loaded. External links to job applications and event registrations are preserved, maintaining traceability to original sources. External links are opened with noopener noreferrer protection. A focus-visible CSS rule provides baseline keyboard accessibility, and the HTML document declares English as its language. OpenStreetMap attribution is displayed within the map interface.
+
+Unresolved risks: Authentication is entirely simulated — five hardcoded demo accounts are embedded in the JavaScript bundle, passwords are hashed with a non-cryptographic 32-bit function, and all account data is stored in a single localStorage key readable by any user on a shared device. Route protection can be bypassed via browser developer tools. A LinkedIn session cookie is stored in plaintext in the scraper source code, posing an account security risk if the repository is shared. The event scrapers explicitly ignore robots.txt directives. The application collects personal profile data (name, university programme, interests, skills) with no privacy notice, no consent mechanism, and no data deletion functionality, creating gaps against GDPR Articles 13, 17, and 7. The platform's job data is sourced by querying LinkedIn's internal API using session credentials, a method that conflicts with LinkedIn's Terms of Service. Accessibility is incomplete: interactive components including the navigation menu, calendar, and map lack ARIA roles and labels, no skip-to-content link or main landmark exists, calendar event indicators rely on colour alone, and at least one text colour combination likely fails WCAG 2.2 AA contrast requirements. The interface is English-only despite serving a Swedish-speaking student population, and job and event content is largely in Swedish with no language toggle implemented.
+
+The platform represents a technically coherent prototype suitable for demonstration, but requires substantive privacy, legal, and accessibility remediation before responsible deployment to real users.
+
+
+---
+Audit conducted: 2026-11-30
+Codebase location: /Users/I772766/VS/norrkoping-city
+Files examined: src/features/auth/AuthContext.tsx, src/lib/storage.ts, src/app/router.tsx, src/app/providers.tsx, src/pages/AuthPage.tsx, src/data/demoUsers.ts, src/features/events/EventsContext.tsx, src/features/jobs/JobsContext.tsx, src/pages/StudentProfilePage.tsx, src/pages/StudentDashboard.tsx, src/pages/StudentEventsPage.tsx, src/pages/StudentJobsPage.tsx, src/app/App.tsx, src/main.tsx, index.html, src/data/linkedinJobs.ts, src/data/scrapedEvents.ts, src/data/events.ts, scraper/event_scraper.py, run_scraper.py, src/pages/LandingPage.tsx, src/lib/filtering.ts, src/lib/dates.ts, vite.config.ts, package.json, src/i18n/en.ts, src/styles/globals.css, src/styles/tokens.css, src/types/index.ts

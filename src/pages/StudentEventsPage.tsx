@@ -529,11 +529,18 @@ function EventDetailPopup({ event, onClose, onGoing }: {
   onGoing: (e: React.MouseEvent) => void;
 }) {
   const [descExpanded, setDescExpanded] = useState(false);
-  useEffect(() => { setDescExpanded(false); }, [event.id]);
+  const [showComments, setShowComments] = useState(false);
+  useEffect(() => { setDescExpanded(false); setShowComments(false); }, [event.id]);
 
   const color = categoryColors[event.category] || '#888';
   const hasUrl = !!event.registrationUrl;
   const longDesc = event.description && event.description.length > 180;
+
+  const DEMO_COMMENTS = [
+    { author: 'Alex', text: 'Count me in!' },
+    { author: 'Anton', text: 'I will be there!' },
+  ];
+  const [commentInput, setCommentInput] = useState('');
 
   return (
     <div style={{
@@ -544,66 +551,122 @@ function EventDetailPopup({ event, onClose, onGoing }: {
       display: 'flex', flexDirection: 'column',
     }}>
       <div style={{ height: 5, background: `linear-gradient(90deg, ${color}, ${color}99)`, flexShrink: 0 }} />
-      <div style={{ padding: '16px 18px', overflowY: 'auto', flex: 1 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--color-text-primary)', marginBottom: 3 }}>{event.title}</div>
-            <span style={{ fontSize: '0.7rem', padding: '2px 8px', background: `${color}18`, color, borderRadius: 'var(--radius-pill)', fontWeight: 600 }}>
-              {CATEGORY_LABELS[event.category]}
-            </span>
+
+      {showComments ? (
+        <div style={{ padding: '16px 18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {/* Header */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button onClick={() => setShowComments(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px', color: 'var(--color-text-muted)', fontFamily: 'var(--font-stack)', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 4 }}>
+              ← Back
+            </button>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-muted)', marginTop: -4, marginRight: -4, flexShrink: 0 }}>
-            <X size={16} />
-          </button>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--color-text-primary)', marginBottom: 2 }}>{event.title}</div>
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Comments</div>
+          </div>
+          {/* Demo comments */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {DEMO_COMMENTS.map((c, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                <div style={{ width: 28, height: 28, borderRadius: 999, background: 'var(--color-accent-teal)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700, color: '#fff', flexShrink: 0 }}>
+                  {c.author[0]}
+                </div>
+                <div style={{ background: 'var(--color-bg-secondary)', borderRadius: 'var(--radius-md)', padding: '8px 10px', flex: 1 }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: 2 }}>{c.author}</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>{c.text}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {/* Comment input */}
+          <div style={{ display: 'flex', gap: 8, marginTop: 'auto', paddingTop: 8, borderTop: '1px solid var(--border-divider)' }}>
+            <input
+              value={commentInput}
+              onChange={e => setCommentInput(e.target.value)}
+              placeholder="Write a comment..."
+              style={{ flex: 1, padding: '8px 10px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-neutral)', background: 'var(--color-bg-secondary)', fontSize: '0.82rem', color: 'var(--color-text-primary)', fontFamily: 'var(--font-stack)', outline: 'none' }}
+            />
+            <button style={{ padding: '8px 12px', borderRadius: 'var(--radius-md)', background: 'var(--color-accent-teal)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', fontFamily: 'var(--font-stack)', flexShrink: 0 }}>
+              Post
+            </button>
+          </div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
-            <Calendar size={13} color="var(--color-accent-teal)" />
-            {formatEventDate(event.startDateTime, event.endDateTime)}
-          </div>
-          {event.venue && (
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
-              <MapPin size={13} color="var(--color-accent-teal)" style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>{event.venue}{event.address && event.address !== event.venue ? `, ${event.address}` : ''}</span>
+      ) : (
+        <div style={{ padding: '16px 18px', overflowY: 'auto', flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--color-text-primary)', marginBottom: 3 }}>{event.title}</div>
+              <span style={{ fontSize: '0.7rem', padding: '2px 8px', background: `${color}18`, color, borderRadius: 'var(--radius-pill)', fontWeight: 600 }}>
+                {CATEGORY_LABELS[event.category]}
+              </span>
             </div>
-          )}
-        </div>
-        {event.description && (
-          <div style={{ marginBottom: 12 }}>
-            <p style={{
-              fontSize: '0.82rem', color: 'var(--color-text-muted)', lineHeight: 1.6, margin: 0,
-              ...(descExpanded ? {} : { display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }),
-            }}>
-              {event.description}
-            </p>
-            {longDesc && (
-              <button onClick={() => setDescExpanded(x => !x)} style={{
-                background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0 0',
-                fontSize: '0.78rem', color: 'var(--color-accent-teal)', fontWeight: 600,
-                fontFamily: 'var(--font-stack)', display: 'flex', alignItems: 'center', gap: 3,
-              }}>
-                {descExpanded ? <><ChevronUp size={12} /> Show less</> : <><ChevronDown size={12} /> Read more</>}
-              </button>
+            <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-muted)', marginTop: -4, marginRight: -4, flexShrink: 0 }}>
+              <X size={16} />
+            </button>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
+              <Calendar size={13} color="var(--color-accent-teal)" />
+              {formatEventDate(event.startDateTime, event.endDateTime)}
+            </div>
+            {event.venue && (
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
+                <MapPin size={13} color="var(--color-accent-teal)" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{event.venue}{event.address && event.address !== event.venue ? `, ${event.address}` : ''}</span>
+              </div>
             )}
           </div>
-        )}
-        <GoingButton event={event} onGoing={onGoing} />
-        {hasUrl && (
-          <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer"
+          {event.description && (
+            <div style={{ marginBottom: 12 }}>
+              <p style={{
+                fontSize: '0.82rem', color: 'var(--color-text-muted)', lineHeight: 1.6, margin: 0,
+                ...(descExpanded ? {} : { display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }),
+              }}>
+                {event.description}
+              </p>
+              {longDesc && (
+                <button onClick={() => setDescExpanded(x => !x)} style={{
+                  background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0 0',
+                  fontSize: '0.78rem', color: 'var(--color-accent-teal)', fontWeight: 600,
+                  fontFamily: 'var(--font-stack)', display: 'flex', alignItems: 'center', gap: 3,
+                }}>
+                  {descExpanded ? <><ChevronUp size={12} /> Show less</> : <><ChevronDown size={12} /> Read more</>}
+                </button>
+              )}
+            </div>
+          )}
+          <GoingButton event={event} onGoing={onGoing} />
+          {hasUrl && (
+            <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer"
+              style={{
+                marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                padding: '8px', borderRadius: 'var(--radius-md)', background: 'transparent',
+                border: '1px solid var(--border-neutral)', color: 'var(--color-text-secondary)',
+                fontWeight: 500, fontSize: '0.82rem', textDecoration: 'none', fontFamily: 'var(--font-stack)',
+                transition: 'all 150ms',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = color; e.currentTarget.style.color = color; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-neutral)'; e.currentTarget.style.color = 'var(--color-text-secondary)'; }}
+            >
+              <ExternalLink size={13} /> View Original Event
+            </a>
+          )}
+          <button
+            onClick={() => setShowComments(true)}
             style={{
-              marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+              marginTop: 8, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
               padding: '8px', borderRadius: 'var(--radius-md)', background: 'transparent',
               border: '1px solid var(--border-neutral)', color: 'var(--color-text-secondary)',
-              fontWeight: 500, fontSize: '0.82rem', textDecoration: 'none', fontFamily: 'var(--font-stack)',
-              transition: 'all 150ms',
+              fontWeight: 500, fontSize: '0.82rem', fontFamily: 'var(--font-stack)',
+              cursor: 'pointer', transition: 'all 150ms',
             }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = color; e.currentTarget.style.color = color; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-neutral)'; e.currentTarget.style.color = 'var(--color-text-secondary)'; }}
           >
-            <ExternalLink size={13} /> View Original Event
-          </a>
-        )}
-      </div>
+            💬 View Comments
+          </button>
+        </div>
+      )}
     </div>
   );
 }

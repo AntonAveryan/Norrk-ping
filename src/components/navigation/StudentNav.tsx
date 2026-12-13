@@ -6,7 +6,7 @@ import { useAuth } from '../../features/auth/AuthContext';
 const navItems = [
   { to: '/student', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/student/jobs', label: 'Job Offers', icon: Briefcase, end: false },
-  { to: '/student/events', label: 'Parties & Events', icon: Calendar, end: false },
+  { to: '/student/events', label: 'Events', icon: Calendar, end: false },
   { to: '/student/help', label: 'Help', icon: HelpCircle, end: false },
 ];
 
@@ -46,7 +46,7 @@ export function StudentNav() {
       }}>
         <div className="container" style={{ display: 'flex', alignItems: 'center', height: 58, gap: 24 }}>
           {/* Logo */}
-          <NavLink to="/student" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', flexShrink: 0 }}>
+          <NavLink to="/welcome" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', flexShrink: 0 }}>
             <img src="/koppla-logo.png" alt="Koppla" style={{ height: 30, width: 'auto' }} />
           </NavLink>
 
@@ -182,7 +182,7 @@ export function StudentNav() {
                 })}
               >
                 <item.icon size={18} />
-                {item.label === 'Parties & Events' ? 'Events' : item.label === 'Job Offers' ? 'Jobs' : item.label}
+                {item.label === 'Job Offers' ? 'Jobs' : item.label}
               </NavLink>
             ))}
             <NavLink

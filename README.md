@@ -30,3 +30,16 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+
+## LinkedIn scraper credentials
+
+The optional LinkedIn scraper requires `LINKEDIN_CSRF_TOKEN` and `LINKEDIN_COOKIE` to be set as environment variables before running `python run_scraper.py`. Do not commit credentials or paste them into source files.
+
+In PowerShell, set them only for the current terminal session:
+
+```powershell
+$env:LINKEDIN_CSRF_TOKEN = "<your CSRF token>"
+$env:LINKEDIN_COOKIE = "<your LinkedIn cookie>"
+python run_scraper.py
+```

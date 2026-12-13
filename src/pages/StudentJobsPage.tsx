@@ -343,7 +343,7 @@ export function StudentJobsPage() {
         </div>
 
         {/* Jobs layout */}
-        <div className="jobs-layout" style={{ display: 'grid', gridTemplateColumns: selectedJob ? '1fr 1fr' : '1fr', gap: 20 }}>
+        <div className="jobs-layout" style={{ display: 'grid', gridTemplateColumns: selectedJob ? '5fr 4fr' : '1fr', gap: 20 }}>
           {/* List */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: selectedJob ? '80vh' : 'unset', overflow: selectedJob ? 'auto' : 'visible' }}>
             {filteredJobs.length === 0 ? (

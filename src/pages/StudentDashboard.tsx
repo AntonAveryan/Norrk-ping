@@ -13,18 +13,12 @@ const categoryColors: Record<string, string> = {
   social: '#6D7480', outdoor: '#26866B',
 };
 
-const catLabels: Record<string, string> = {
-  'student-job': 'Student Job', internship: 'Internship', graduate: 'Graduate',
-  'part-time': 'Part-time', thesis: 'Thesis', research: 'Research', 'full-time': 'Full-time',
-};
-
 export function StudentDashboard() {
   const { currentUser, accountSavedEventIds } = useAuth();
   const { jobs, savedJobIds, isJobSaved } = useJobs();
   const { events } = useEvents();
 
   const profile = currentUser?.profile as StudentProfile;
-  const publishedJobs = jobs.filter(j => j.status === 'published').slice(0, 4);
   const myEvents = events.filter(e => e.status === 'published' && accountSavedEventIds.includes(e.id)).slice(0, 3);
   const savedJobs = jobs.filter(j => isJobSaved(j.id));
 
@@ -76,7 +70,7 @@ export function StudentDashboard() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 40 }} className="dashboard-quick-links">
           {[
             { to: '/student/jobs', icon: Briefcase, label: 'Find jobs', sub: `${jobs.filter(j => j.status === 'published').length} opportunities`, color: 'var(--color-accent-blue)' },
-            { to: '/student/events', icon: Calendar, label: 'Events & parties', sub: `${events.filter(e => e.status === 'published').length} upcoming`, color: 'var(--color-accent-teal)' },
+            { to: '/student/events', icon: Calendar, label: 'Events', sub: `${events.filter(e => e.status === 'published').length} upcoming`, color: 'var(--color-accent-teal)' },
             { to: '/student/help', icon: HelpCircle, label: 'City Guides & Career Resources', sub: 'Housing, transport, CV & tips', color: 'var(--color-accent-violet)' },
           ].map(item => (
             <Link key={item.to} to={item.to} style={{
@@ -169,44 +163,8 @@ export function StudentDashboard() {
             </div>
           </section>
 
-          {/* Recommended jobs — second row left */}
-          <section>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-              <h2 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--color-text-primary)' }}>Recommended for you</h2>
-              <Link to="/student/jobs" style={{ fontSize: '0.82rem', color: 'var(--color-accent-blue)', fontWeight: 500, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>View all <ArrowRight size={14} /></Link>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {publishedJobs.map(job => {
-                const initials = job.companyName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-                return (
-                  <Link key={job.id} to="/student/jobs" style={{
-                    display: 'flex', alignItems: 'center', gap: 14,
-                    padding: '14px 16px',
-                    background: 'var(--surface-elevated)',
-                    border: '1px solid var(--border-neutral)',
-                    borderRadius: 'var(--radius-lg)',
-                    textDecoration: 'none',
-                    boxShadow: 'var(--shadow-1)',
-                    transition: 'all var(--transition-base)',
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.boxShadow = 'var(--shadow-2)'}
-                  onMouseLeave={e => e.currentTarget.style.boxShadow = 'var(--shadow-1)'}>
-                    <div style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--color-accent-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.76rem', fontWeight: 700, color: '#fff', flexShrink: 0, opacity: 0.85 }}>{initials}</div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--color-text-primary)', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{job.title}</div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)' }}>{job.companyName}</div>
-                    </div>
-                    <span style={{ fontSize: '0.7rem', padding: '2px 8px', background: 'rgba(30,139,122,0.1)', color: 'var(--color-accent-blue)', borderRadius: 999, fontWeight: 600, flexShrink: 0 }}>
-                      {catLabels[job.category]}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* City discovery — second row right */}
-          <section>
+          {/* City discovery — full width below saved jobs & events */}
+          <section style={{ gridColumn: '1 / -1' }}>
             <div style={{ marginBottom: 18 }}>
               <h2 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--color-text-primary)' }}>Discover Norrköping</h2>
             </div>

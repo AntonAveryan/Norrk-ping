@@ -33,7 +33,8 @@ function CompanyGuard({ children }: { children: React.ReactNode }) {
 export function AppRouter() {
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
+      <Route path="/" element={<Navigate to="/student/events" replace />} />
+      <Route path="/welcome" element={<LandingPage />} />
       <Route path="/auth" element={<AuthPage />} />
       <Route path="/student" element={<StudentGuard><StudentDashboard /></StudentGuard>} />
       <Route path="/student/jobs" element={<StudentGuard><StudentJobsPage /></StudentGuard>} />

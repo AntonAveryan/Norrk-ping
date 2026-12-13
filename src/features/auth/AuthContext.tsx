@@ -68,6 +68,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => { storage.set('is_guest', isGuest); }, [isGuest]);
   useEffect(() => { storage.set(STORAGE_KEYS.accounts, accounts); }, [accounts]);
 
+  // Auto-login as guest if no session exists
+  useEffect(() => {
+    if (!currentUser) {
+      setCurrentUser(GUEST_USER);
+      setIsGuest(true);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const login = (role: Role) => {
     setCurrentUser(getDemoUserByRole(role));
     setIsGuest(false);

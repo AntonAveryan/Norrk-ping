@@ -252,6 +252,27 @@ img { max-width: 100%; display: block; }
   }
 }
 
+/* ── StudentJobsPage tablet ── */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .jobs-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .jobs-layout > div:first-child {
+    max-height: unset !important;
+    overflow: visible !important;
+  }
+  .jobs-detail-panel {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 58px !important;
+    z-index: 200 !important;
+    overflow-y: auto !important;
+    border-radius: 0 !important;
+    height: calc(100dvh - 58px) !important;
+    padding-bottom: 24px !important;
+  }
+}
+
 /* ── StudentEventsPage: collapsible sidebar ── */
 .events-sidebar {
   transition: width 0.3s ease, opacity 0.25s ease;
